@@ -14,8 +14,9 @@ services:
       - "${IMAPS_PORT:-993}:31993"   # IMAPS - nur im LAN bzw. über VPN
 
     volumes:
-      # Mail-Daten (Maildir je Benutzer)
-      - vmail-data:/srv/vmail
+      # Mail-Daten (Maildir + Indizes je Benutzer) als Verzeichnis auf dem
+      # Docker-Host. Muss vor dem Start existieren und UID 1000 gehören.
+      - ${VMAIL_DIR:-/opt/mail-archiv-data}:/srv/vmail
       # Verzeichnis auf dem Docker-Host mit users, tls.crt und tls.key.
       # Absoluter Pfad, damit es auch in Portainer funktioniert.
       - ${ARCHIV_DIR:-/opt/mail-archiv}:/etc/dovecot/local:ro
@@ -28,6 +29,3 @@ services:
 
     environment:
       - TZ=${TZ:-Europe/Vienna}
-
-volumes:
-  vmail-data:

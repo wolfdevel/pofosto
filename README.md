@@ -44,6 +44,17 @@ sudo chmod 640 users tls.key
 sudo chmod 644 tls.crt
 ```
 
+Zusätzlich braucht es ein Verzeichnis für die Mail-Daten (`VMAIL_DIR`,
+Standard `/opt/mail-archiv-data`), das dem Container-Benutzer gehört:
+
+```bash
+sudo mkdir -p /opt/mail-archiv-data
+sudo chown 1000:1000 /opt/mail-archiv-data
+sudo chmod 700 /opt/mail-archiv-data
+```
+
+Fehlt es, legt Docker es als `root` an und Dovecot kann nicht schreiben.
+
 Das Verzeichnis muss `users`, `tls.crt` und `tls.key` enthalten, bevor der
 Stack startet. Neue Benutzer: Zeile in `users` ergänzen, fertig (die Datei
 wird bei jedem Login gelesen).
@@ -56,6 +67,7 @@ wird bei jedem Login gelesen).
 4. Compose path: `docker-compose.yml`
 5. *Environment variables* (optional, sonst gelten die Standardwerte):
    - `ARCHIV_DIR` = `/opt/mail-archiv`
+   - `VMAIL_DIR` = `/opt/mail-archiv-data`
    - `IMAPS_PORT` = `993`
    - `TZ` = `Europe/Vienna`
 6. *Deploy the stack*
@@ -77,12 +89,13 @@ einen kleinen Ordner testen, große Archive ordnerweise verschieben.
 
 ## Backup
 
-Die Mails liegen im Docker-Volume `<stackname>_vmail-data` (Maildir):
+Die Mails liegen als Maildir direkt in `VMAIL_DIR` auf dem Host:
 
 ```bash
-docker run --rm -v <stackname>_vmail-data:/data -v "$PWD":/backup debian:13-slim \
-  tar czf /backup/vmail-$(date +%F).tar.gz -C /data .
+sudo tar czf vmail-$(date +%F).tar.gz -C /opt/mail-archiv-data .
 ```
+
+Für ein konsistentes Backup den Stack vorher kurz stoppen.
 
 ## Hinweise
 
